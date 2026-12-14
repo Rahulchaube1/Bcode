@@ -1,0 +1,117 @@
+{
+	"nameShort": "BS Code",
+	"nameLong": "BS Code",
+	"commit": "cc0c9690aa7a623c2ef0dcb61722b9ce607140e4",
+	"applicationName": "bscode",
+	"dataFolderName": ".bscode",
+	"sharedDataFolderName": ".bscode-shared",
+	"win32MutexName": "bscode",
+	"licenseName": "MIT",
+	"licenseUrl": "https://github.com/Rahulchaube1/Bcode/blob/main/LICENSE.txt",
+	"serverLicenseUrl": "https://github.com/Rahulchaube1/Bcode/blob/main/LICENSE.txt",
+	"serverGreeting": [],
+	"serverLicense": [],
+	"serverLicensePrompt": "",
+	"serverApplicationName": "bscode-server",
+	"serverDataFolderName": ".bscode-server",
+	"tunnelApplicationName": "bscode-tunnel",
+	"win32DirName": "BS Code",
+	"win32NameVersion": "BS Code",
+	"win32RegValueName": "BSCode",
+	"win32x64AppId": "{{D77B7E06-80BA-4137-BCF4-654B95CCEBC5}",
+	"win32arm64AppId": "{{D1ACE434-89C5-48D1-88D3-E2991DF85475}",
+	"win32x64UserAppId": "{{CC6B787D-37A0-49E8-AE24-8559A032BE0C}",
+	"win32arm64UserAppId": "{{3AEBF0C8-F733-4AD4-BADE-FDB816D53D7B}",
+	"win32AppUserModelId": "BSCode.Editor",
+	"win32ShellNameShort": "B&S Code",
+	"win32TunnelServiceMutex": "bscode-tunnelservice",
+	"win32TunnelMutex": "bscode-tunnel",
+	"darwinBundleIdentifier": "com.bscode.editor",
+	"darwinProfileUUID": "47827DD9-4734-49A0-AF80-7E19B11495CC",
+	"darwinProfilePayloadUUID": "CF808BE7-53F3-46C6-A7E2-7EDB98A5E959",
+	"linuxDesktopName": "com.bscode.BSCode",
+	"linuxIconName": "bscode",
+	"licenseFileName": "LICENSE.txt",
+	"reportIssueUrl": "https://github.com/Rahulchaube1/Bcode/issues/new",
+	"nodejsArtifactFeed": "",
+	"electronArtifactFeed": "",
+	"urlProtocol": "bscode",
+	"builtInExtensions": [],
+	"onboardingKeymaps": [
+		{
+			"id": "bscode",
+			"label": "BS Code",
+			"description": "Default keyboard mapping"
+		},
+		{
+			"id": "sublime",
+			"label": "Sublime Text",
+			"extensionId": "ms-vscode.sublime-keybindings",
+			"description": "Keyboard mapping from Sublime Text"
+		},
+		{
+			"id": "intellij",
+			"label": "IntelliJ / JetBrains",
+			"extensionId": "k--kato.intellij-idea-keybindings",
+			"description": "Keyboard mapping from IntelliJ IDEA"
+		},
+		{
+			"id": "vim",
+			"label": "Vim",
+			"extensionId": "vscodevim.vim",
+			"description": "Vim modal editing"
+		},
+		{
+			"id": "eclipse",
+			"label": "Eclipse",
+			"extensionId": "alphabotsec.vscode-eclipse-keybindings",
+			"description": "Keyboard mapping from Eclipse"
+		},
+		{
+			"id": "notepadpp",
+			"label": "Notepad++",
+			"extensionId": "ms-vscode.notepadplusplus-keybindings",
+			"description": "Keyboard mapping from Notepad++"
+		}
+	],
+	"onboardingThemes": [
+		{
+			"id": "dark-2026",
+			"label": "Dark 2026",
+			"themeId": "Dark 2026",
+			"type": "dark"
+		},
+		{
+			"id": "hc-dark",
+			"label": "Dark High Contrast",
+			"themeId": "Default High Contrast",
+			"type": "hcDark"
+		},
+		{
+			"id": "solarized-dark",
+			"label": "Solarized Dark",
+			"themeId": "Solarized Dark",
+			"type": "dark"
+		},
+		{
+			"id": "light-2026",
+			"label": "Light 2026",
+			"themeId": "Light 2026",
+			"type": "light"
+		},
+		{
+			"id": "hc-light",
+			"label": "Light High Contrast",
+			"themeId": "Default High Contrast Light",
+			"type": "hcLight"
+		},
+		{
+			"id": "solarized-light",
+			"label": "Solarized Light",
+			"themeId": "Solarized Light",
+			"type": "light"
+		}
+	],
+	"builtInExtensionsEnabledWithAutoUpdates": [],
+	"sessionsWindowAllowedExtensions": []
+}

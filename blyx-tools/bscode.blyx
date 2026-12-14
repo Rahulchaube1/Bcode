@@ -1,0 +1,245 @@
+use std::cli;
+use std::fs;
+use std::text;
+use std::rt;
+
+fn print_help() {
+    println!("BS Code Native CLI (written in Blyx 0.6.0)");
+    println!("Usage:");
+    println!("  bscode version                Show BS Code & Blyx CLI version");
+    println!("  bscode doctor [dir]           Verify BS Code branding, icons, Blyx & Agentic Studio");
+    println!("  bscode init-memory [dir]      Create persistent BSCODE.md project memory");
+    println!("  bscode guard <command>        Check a shell command against BS Code security guardrails");
+    println!("  bscode stats <file>           Measure line count and file readiness in native Blyx");
+    println!("  bscode run <file.blyx>        Run a Blyx program via blyxc");
+    println!("  bscode check <file.blyx>      Syntax-check a Blyx program via blyxc");
+    println!("  bscode build <file> [out]     Compile a Blyx program to a native binary");
+    println!("  bscode bench                  Run native Blyx vector performance benchmark");
+    println!("  bscode web [port]             Launch BS Code Web preview server");
+}
+
+fn contains_token(haystack: str, needle: str) -> bool {
+    text_before(haystack, needle) != haystack
+}
+
+fn run_bench() {
+    let a = [1.5, 2.5, 3.5, 4.5, 5.5, 6.5, 7.5, 8.5];
+    let b = [8.0, 7.0, 6.0, 5.0, 4.0, 3.0, 2.0, 1.0];
+    let t0 = clock_ns();
+    let mut acc = 0.0;
+    let mut i = 0;
+    while i < 100000 {
+        acc += dot(a, b) / sum(b);
+        i += 1;
+    }
+    let t1 = clock_ns();
+    let elapsed_us = (t1 - t0) / 1000;
+    println!("BS Code Native Blyx Benchmark (100,000 vector dot/sum passes):");
+    println!(acc);
+    println!(text_concat("  Elapsed (us): ", int_text(elapsed_us)));
+}
+
+fn run_doctor(root: str) {
+    println!(text_concat("BS Code Workspace Doctor -> ", root));
+    let product_path = path_join(root, "product.json");
+    let blyx_ext_path = path_join(root, "extensions/blyx/package.json");
+    let agent_ext_path = path_join(root, "extensions/bscode-agent/package.json");
+    let logo_path = path_join(root, "resources/bscode-logo.png");
+    let favicon_path = path_join(root, "resources/server/favicon.ico");
+    let mem_path = path_join(root, "BSCODE.md");
+
+    if is_file(product_path) {
+        let raw = read_text(product_path);
+        if contains_token(raw, "\"nameShort\": \"BS Code\"") {
+            println!("  [OK] product.json -> branded as BS Code");
+        } else {
+            println!("  [WARN] product.json -> BS Code brand string not found");
+        }
+    } else {
+        println!("  [MISSING] product.json");
+    }
+
+    if is_file(blyx_ext_path) {
+        println!("  [OK] extensions/blyx -> built-in Blyx language enabled");
+    } else {
+        println!("  [MISSING] extensions/blyx/package.json");
+    }
+
+    if is_file(agent_ext_path) {
+        println!("  [OK] extensions/bscode-agent -> BS Code Agentic Studio enabled");
+    } else {
+        println!("  [MISSING] extensions/bscode-agent/package.json");
+    }
+
+    if is_file(logo_path) {
+        println!("  [OK] resources/bscode-logo.png -> BS Code owl logo present");
+    } else {
+        println!("  [MISSING] resources/bscode-logo.png");
+    }
+
+    if is_file(favicon_path) {
+        println!("  [OK] resources/server/favicon.ico -> web favicon present");
+    } else {
+        println!("  [MISSING] resources/server/favicon.ico");
+    }
+
+    if is_file(mem_path) {
+        println!("  [OK] BSCODE.md -> persistent project memory active");
+    } else {
+        println!("  [INFO] BSCODE.md -> run `bscode init-memory` to create");
+    }
+}
+
+fn run_init_memory(root: str) {
+    let mem_path = path_join(root, "BSCODE.md");
+    if is_file(mem_path) {
+        println!(text_concat("BSCODE.md already exists at ", mem_path));
+        return;
+    }
+    let mut sh_args = args_new();
+    sh_args = args_push(sh_args, "-c");
+    sh_args = args_push(sh_args, "printf '%s\n' '# BSCODE.md — Persistent Project Memory' '' '## Architecture & Standards' '- Editor: BS Code (telemetry-free, zero-lock-in Agentic IDE)' '- Native CLI & Language: Blyx 0.6.0 (blyx-tools/*.blyx)' '' '## Agentic Engineering Guardrails' '1. Draft a Spec (.bscode/specs/) before multi-file edits.' '2. Keep diffs minimal and verify with blyxc check / blyxc run.' '3. Rely on automatic checkpoints (.bscode/checkpoints/) for instant rollback.' '4. Never execute destructive or credential-exfiltrating shell commands.' > \"$1\"");
+    sh_args = args_push(sh_args, "bscode-init-memory");
+    sh_args = args_push(sh_args, mem_path);
+    let code = process_run("/bin/sh", sh_args, args_new());
+    if code == 0 {
+        println!(text_concat("Created persistent project memory: ", mem_path));
+    } else {
+        stderr_line("Failed to create BSCODE.md");
+        process_exit(code);
+    }
+}
+
+fn run_guard(command: str) {
+    if contains_token(command, "rm -rf") || contains_token(command, "mkfs") || contains_token(command, "| sh") || contains_token(command, "| bash") {
+        println!(text_concat("[BLOCKED] High-risk command rejected by BS Code Guardrail: ", command));
+        process_exit(3);
+    }
+    if contains_token(command, "sudo ") || contains_token(command, "chmod 777") || contains_token(command, "reset --hard") || contains_token(command, "push --force") {
+        println!(text_concat("[WARN] Privileged or irreversible command requires explicit approval: ", command));
+        return;
+    }
+    println!(text_concat("[SAFE] Command passed BS Code native Blyx guardrail: ", command));
+}
+
+fn run_stats(target: str) {
+    if !is_file(target) {
+        stderr_line(text_concat("File not found: ", target));
+        process_exit(2);
+    }
+    let content = read_text(target);
+    let lines = text_lines(content);
+    let count = args_len(lines);
+    println!(text_concat("BS Code Native File Stats -> ", target));
+    println!(text_concat("  Lines: ", int_text(count)));
+}
+
+fn main() {
+    let args = cli_args();
+    let argc = args_len(args);
+    if argc == 0 {
+        print_help();
+        return;
+    }
+
+    let cmd = args_at(args, 0);
+    if cmd == "version" || cmd == "--version" || cmd == "-v" {
+        println!("BS Code 1.1.0 (Agentic Studio + Blyx-powered native CLI, compiled with blyxc 0.6.0)");
+        return;
+    }
+
+    if cmd == "help" || cmd == "--help" || cmd == "-h" {
+        print_help();
+        return;
+    }
+
+    if cmd == "bench" {
+        run_bench();
+        return;
+    }
+
+    if cmd == "doctor" {
+        let mut root = ".";
+        if argc > 1 {
+            root = args_at(args, 1);
+        }
+        run_doctor(root);
+        return;
+    }
+
+    if cmd == "init-memory" {
+        let mut root = ".";
+        if argc > 1 {
+            root = args_at(args, 1);
+        }
+        run_init_memory(root);
+        return;
+    }
+
+    if cmd == "guard" {
+        if argc < 2 {
+            stderr_line("Error: specify a command string to inspect.");
+            process_exit(2);
+        }
+        let rest = args_tail(args, 1);
+        run_guard(args_join(rest, " "));
+        return;
+    }
+
+    if cmd == "stats" {
+        if argc < 2 {
+            stderr_line("Error: specify a file path.");
+            process_exit(2);
+        }
+        run_stats(args_at(args, 1));
+        return;
+    }
+
+    if cmd == "run" || cmd == "check" {
+        if argc < 2 {
+            stderr_line("Error: specify a .blyx file path.");
+            process_exit(2);
+        }
+        let blyxc_bin = env_get("BLYXC_BIN", "/home/antigravity/.local/bin/blyxc");
+        let mut run_args = args_new();
+        run_args = args_push(run_args, cmd);
+        run_args = args_push(run_args, args_at(args, 1));
+        let code = process_run(blyxc_bin, run_args, args_new());
+        process_exit(code);
+    }
+
+    if cmd == "build" {
+        if argc < 2 {
+            stderr_line("Error: specify a .blyx source file.");
+            process_exit(2);
+        }
+        let blyxc_bin = env_get("BLYXC_BIN", "/home/antigravity/.local/bin/blyxc");
+        let mut build_args = args_new();
+        build_args = args_push(build_args, "build");
+        build_args = args_push(build_args, args_at(args, 1));
+        if argc > 2 {
+            build_args = args_push(build_args, "-o");
+            build_args = args_push(build_args, args_at(args, 2));
+        }
+        let code = process_run(blyxc_bin, build_args, args_new());
+        process_exit(code);
+    }
+
+    if cmd == "web" {
+        let mut port = "8080";
+        if argc > 1 {
+            port = args_at(args, 1);
+        }
+        let mut web_args = args_new();
+        web_args = args_push(web_args, "--port");
+        web_args = args_push(web_args, port);
+        web_args = args_push(web_args, "--browserType");
+        web_args = args_push(web_args, "none");
+        let code = process_run("./scripts/code-web.sh", web_args, args_new());
+        process_exit(code);
+    }
+
+    stderr_line(text_concat("Unknown BS Code command: ", cmd));
+    print_help();
+    process_exit(2);
+}

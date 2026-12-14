@@ -1,0 +1,145 @@
+{
+  "name": "bscode-agent",
+  "displayName": "BS Code Agentic Studio",
+  "description": "Zero-lock-in, telemetry-free Agentic IDE studio built into BS Code: Spec-First planning, BYOK & Local Ollama/LM Studio routing, live token & cost budget caps, automatic checkpoints with 1-click rollback, security guardrails, persistent BSCODE.md memory, and 1-click Blyx compile/run verification.",
+  "version": "1.0.0",
+  "publisher": "bscode",
+  "license": "MIT",
+  "engines": {
+    "vscode": "*"
+  },
+  "extensionKind": [
+    "workspace",
+    "ui"
+  ],
+  "categories": [
+    "AI",
+    "Programming Languages",
+    "Other"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./extension.js",
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "bscode-agent-container",
+          "title": "BS Code Agent",
+          "icon": "media/owl-activity.svg"
+        }
+      ]
+    },
+    "views": {
+      "bscode-agent-container": [
+        {
+          "type": "webview",
+          "id": "bscodeAgent.studioView",
+          "name": "Agentic Studio"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "bscodeAgent.openStudio",
+        "title": "BS Code: Open Agentic Studio",
+        "icon": "$(sparkle)"
+      },
+      {
+        "command": "bscodeAgent.blyxRun",
+        "title": "BS Code: Run Blyx File",
+        "icon": "$(play)"
+      },
+      {
+        "command": "bscodeAgent.blyxCheck",
+        "title": "BS Code: Check Blyx Syntax",
+        "icon": "$(check)"
+      },
+      {
+        "command": "bscodeAgent.blyxBuild",
+        "title": "BS Code: Build Native Blyx Binary",
+        "icon": "$(tools)"
+      },
+      {
+        "command": "bscodeAgent.createCheckpoint",
+        "title": "BS Code: Create Safe Checkpoint",
+        "icon": "$(history)"
+      },
+      {
+        "command": "bscodeAgent.initMemory",
+        "title": "BS Code: Open or Create BSCODE.md Memory",
+        "icon": "$(book)"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "bscodeAgent.blyxRun",
+          "when": "resourceLangId == blyx",
+          "group": "navigation"
+        },
+        {
+          "command": "bscodeAgent.blyxCheck",
+          "when": "resourceLangId == blyx",
+          "group": "navigation"
+        },
+        {
+          "command": "bscodeAgent.blyxBuild",
+          "when": "resourceLangId == blyx",
+          "group": "navigation"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "BS Code Agentic Studio",
+      "properties": {
+        "bscode.agent.provider": {
+          "type": "string",
+          "enum": [
+            "offline",
+            "pollinations",
+            "ollama",
+            "lmstudio",
+            "openrouter-free",
+            "groq",
+            "gemini",
+            "huggingface",
+            "openrouter",
+            "openai",
+            "anthropic",
+            "custom"
+          ],
+          "default": "offline",
+          "description": "Free & BYOK AI provider backend for BS Code Agentic Studio (replaces Copilot with zero vendor lock-in)."
+        },
+        "bscode.agent.model": {
+          "type": "string",
+          "default": "bscode-local-engine",
+          "description": "Model ID for the selected provider (e.g. qwen2.5-coder:14b, deepseek-v3, claude-sonnet-4-5, gpt-4.1, gemini-2.5-pro)."
+        },
+        "bscode.agent.baseUrl": {
+          "type": "string",
+          "default": "http://localhost:11434/v1",
+          "description": "Endpoint URL for Ollama, LM Studio, or Custom OpenAI-compatible servers."
+        },
+        "bscode.agent.sessionBudgetUsd": {
+          "type": "number",
+          "default": 1.0,
+          "minimum": 0.05,
+          "description": "Hard per-session USD spend cap. BS Code blocks paid model requests once this limit is reached."
+        },
+        "bscode.agent.autoCheckpoint": {
+          "type": "boolean",
+          "default": true,
+          "description": "Automatically snapshot target files to .bscode/checkpoints before applying any agent edit."
+        },
+        "bscode.agent.strictGuardrails": {
+          "type": "boolean",
+          "default": true,
+          "description": "Block or require explicit approval for destructive or exfiltration-risk shell commands."
+        }
+      }
+    }
+  }
+}

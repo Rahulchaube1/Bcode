@@ -1,0 +1,14 @@
+// BS Code Sample Program — Blyx 0.6.0
+// Run with: ./blyx-tools/bin/bscode run blyx-tools/hello.blyx
+
+fn weighted_average(readings: vector, weights: vector) -> f64 {
+    dot(readings, weights) / sum(weights)
+}
+
+fn main() {
+    let readings = [5.0, 7.0, 9.0, 11.0];
+    let weights = [1.0, 1.0, 2.0, 4.0];
+    let avg = weighted_average(readings, weights);
+    println!("Welcome to BS Code — Blyx Native Engine");
+    println!(avg);
+}

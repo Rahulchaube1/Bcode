@@ -1,0 +1,48 @@
+{
+  "name": "blyx",
+  "displayName": "%displayName%",
+  "description": "%description%",
+  "version": "1.0.0",
+  "publisher": "bscode",
+  "license": "MIT",
+  "icon": "icon.png",
+  "engines": {
+    "vscode": "*"
+  },
+  "categories": [
+    "Programming Languages",
+    "Snippets"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "blyx",
+        "extensions": [
+          ".blyx"
+        ],
+        "aliases": [
+          "Blyx",
+          "blyx"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "blyx",
+        "path": "./syntaxes/blyx.tmLanguage.json",
+        "scopeName": "source.blyx"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "blyx",
+        "path": "./snippets/blyx.json"
+      }
+    ]
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Rahulchaube1/Bcode.git"
+  }
+}
